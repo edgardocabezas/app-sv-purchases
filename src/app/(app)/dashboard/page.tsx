@@ -5,7 +5,7 @@ import { pickPrimaryWorkspace } from "@/lib/workspace/primary";
 import { InviteMemberForm } from "@/components/workspace/invite-member-form";
 import { PageHeader } from "@/components/page-header";
 import { BrandPanel } from "@/components/brand-panel";
-import { ComprasTotalsReport } from "@/components/dashboard/compras-totals-report";
+import { ComprasDashboardReports } from "@/components/dashboard/compras-dashboard-reports";
 import { Button } from "@/components/ui/button";
 import type { ComprasReportDoc } from "@/lib/dashboard/compras-report";
 import type { WorkspaceInvite, WorkspaceRole } from "@/types/database";
@@ -60,12 +60,13 @@ export default async function DashboardPage() {
       ? await supabase
           .from("dte_documents")
           .select(
-            "tipo_dte, fec_emi, period_year, period_month, total_gravada, iva, total_con_iva",
+            "id, tipo_dte, fec_emi, period_year, period_month, total_gravada, iva, total_con_iva, emisor_nombre, emisor_nit, emisor_nrc",
           )
           .in("company_id", companyIds)
           .order("fec_emi", { ascending: true })
       : {
           data: [] as Array<{
+            id: string;
             tipo_dte: string;
             fec_emi: string;
             period_year: number | null;
@@ -73,10 +74,14 @@ export default async function DashboardPage() {
             total_gravada: number;
             iva: number;
             total_con_iva: number;
+            emisor_nombre: string | null;
+            emisor_nit: string | null;
+            emisor_nrc: string | null;
           }>,
         };
 
   const reportDocs: ComprasReportDoc[] = (reportRows ?? []).map((row) => ({
+    id: row.id,
     tipo_dte: row.tipo_dte,
     fec_emi: row.fec_emi,
     period_year: row.period_year,
@@ -84,6 +89,9 @@ export default async function DashboardPage() {
     total_gravada: Number(row.total_gravada) || 0,
     iva: Number(row.iva) || 0,
     total_con_iva: Number(row.total_con_iva) || 0,
+    emisor_nombre: row.emisor_nombre,
+    emisor_nit: row.emisor_nit,
+    emisor_nrc: row.emisor_nrc,
   }));
 
   const reportYear = new Date().getFullYear();
@@ -124,7 +132,7 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <ComprasTotalsReport docs={reportDocs} initialYear={reportYear} />
+      <ComprasDashboardReports docs={reportDocs} initialYear={reportYear} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <BrandPanel

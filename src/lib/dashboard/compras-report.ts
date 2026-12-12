@@ -36,6 +36,8 @@ export const DEFAULT_COMPRAS_DATE_PERSPECTIVE: ComprasDatePerspective =
   "emission";
 
 export type ComprasReportDoc = {
+  /** Stable row id when selected from the DB (popover keys). */
+  id?: string;
   tipo_dte: string;
   fec_emi: string;
   /** Reporting period year set at upload / export selection. */
@@ -45,6 +47,10 @@ export type ComprasReportDoc = {
   total_gravada: number;
   iva: number;
   total_con_iva: number;
+  /** Emisor / supplier identity (F-07 col. E prefers NIT). */
+  emisor_nombre?: string | null;
+  emisor_nit?: string | null;
+  emisor_nrc?: string | null;
 };
 
 export type MoneyBucket = {
