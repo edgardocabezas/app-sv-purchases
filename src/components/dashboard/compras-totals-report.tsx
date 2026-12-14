@@ -96,7 +96,7 @@ export function ComprasTotalsReport({
         {isEmpty ? (
           <div
             key={`empty-${year}-${perspective}`}
-            className="compras-report-fade rounded-xl border border-dashed border-brand-border bg-white/50 px-5 py-10 text-center"
+            className="compras-report-fade rounded-xl border border-dashed border-brand-border bg-card/50 px-5 py-10 text-center"
           >
             <p className="font-heading text-lg font-semibold text-brand-ink">
               Sin documentos en {year}
@@ -161,7 +161,7 @@ export function ComprasTotalsReport({
 
             <div
               key={`matrix-${year}-${perspective}`}
-              className="compras-report-fade overflow-x-auto rounded-xl border border-brand-border bg-white/65"
+              className="compras-report-fade overflow-x-auto rounded-xl border border-brand-border bg-card/65"
             >
               <table className="w-full min-w-[52rem] border-collapse text-sm">
                 <caption className="sr-only">
@@ -267,7 +267,7 @@ function SummaryStat({
   hint: string;
 }) {
   return (
-    <div className="rounded-xl border border-brand-border/80 bg-white/55 px-4 py-3">
+    <div className="rounded-xl border border-brand-border/80 bg-card/55 px-4 py-3">
       <p className="brand-field-label">{label}</p>
       <p className="mt-1.5 font-heading text-2xl font-semibold tracking-tight text-brand-ink">
         {value}
