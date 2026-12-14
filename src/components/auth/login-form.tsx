@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -22,13 +21,14 @@ export function LoginForm({ next = "/dashboard" }: { next?: string }) {
   const [state, formAction, pending] = useActionState(signIn, initial);
 
   return (
-    <Card className="w-full max-w-md border-brand-border bg-card/95 shadow-[0_1px_0_rgba(15,40,35,0.04)] ring-brand-border/40 [--card-spacing:--spacing(6)]">
-      <CardHeader className="space-y-2 pb-1">
-        <p className="page-eyebrow">Anexo Compras</p>
-        <CardTitle className="font-heading text-2xl">Iniciar sesión</CardTitle>
-        <CardDescription>
-          Accede con email y contraseña (Supabase Auth).
-        </CardDescription>
+    <Card className="w-full max-w-md border-brand-border bg-card/95 shadow-[0_1px_0_color-mix(in_srgb,var(--brand-ink)_4%,transparent)] ring-brand-border/40 [--card-spacing:--spacing(6)]">
+      <CardHeader className="space-y-3 pb-1">
+        <p className="font-heading text-3xl font-semibold tracking-tight text-brand-ink">
+          Anexo <span className="text-[color:var(--brand-ink)]">Compras</span>
+        </p>
+        <CardTitle className="text-lg font-medium text-brand-muted">
+          Iniciar sesión
+        </CardTitle>
       </CardHeader>
       <form action={formAction} className="flex flex-col">
         <CardContent className="flex flex-col gap-5 pb-6">
@@ -48,7 +48,7 @@ export function LoginForm({ next = "/dashboard" }: { next?: string }) {
               type="email"
               autoComplete="email"
               required
-              className="h-10 border-brand-border bg-white/80 px-3"
+              className="h-10 border-brand-border bg-card px-3"
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -61,7 +61,7 @@ export function LoginForm({ next = "/dashboard" }: { next?: string }) {
               type="password"
               autoComplete="current-password"
               required
-              className="h-10 border-brand-border bg-white/80 px-3"
+              className="h-10 border-brand-border bg-card px-3"
             />
           </div>
         </CardContent>
@@ -77,7 +77,7 @@ export function LoginForm({ next = "/dashboard" }: { next?: string }) {
                   ? `/signup?next=${encodeURIComponent(next)}`
                   : "/signup"
               }
-              className="font-medium text-brand-accent underline-offset-4 hover:underline"
+              className="font-medium text-brand-ink underline-offset-4 hover:underline"
             >
               Crear cuenta
             </Link>

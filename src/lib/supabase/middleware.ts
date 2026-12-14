@@ -38,7 +38,9 @@ export async function updateSession(request: NextRequest) {
   const isProtected =
     path.startsWith("/dashboard") ||
     path.startsWith("/companies") ||
-    path.startsWith("/export");
+    path.startsWith("/export") ||
+    path.startsWith("/anexo") ||
+    path.startsWith("/configuracion");
 
   if (!user && isProtected) {
     const redirectUrl = request.nextUrl.clone();

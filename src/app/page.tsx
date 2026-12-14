@@ -19,18 +19,22 @@ export default async function HomePage() {
 
   return (
     <div className="auth-shell">
-      <div className="brand-panel w-full max-w-lg px-8 py-10 text-center">
-        <p className="page-eyebrow">El Salvador · F-07 V14</p>
-        <h1 className="mt-3 font-heading text-4xl font-semibold tracking-tight text-brand-ink">
-          Anexo <span className="text-brand-accent">Compras</span>
+      <div className="w-full max-w-xl px-6 py-10 text-center">
+        <h1 className="font-heading text-5xl font-semibold tracking-tight text-brand-ink sm:text-6xl">
+          Anexo <span className="relative inline-block">
+            <span className="relative z-10">Compras</span>
+            <span
+              aria-hidden
+              className="absolute inset-x-0 bottom-1 -z-0 h-3 bg-brand-accent/80"
+            />
+          </span>
         </h1>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-brand-muted">
-          Sube DTE JSON, valida por empresa y periodo, y descarga el CSV del
-          Anexo de Compras más Excel de control CRED/FACT.
+        <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-brand-muted">
+          Genera el Anexo de Compras F-07 desde DTE JSON, por empresa y periodo.
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
           <Button size="lg" render={<Link href="/login" />}>
-            Iniciar sesión
+            Entrar
           </Button>
           <Button size="lg" variant="outline" render={<Link href="/signup" />}>
             Crear cuenta
@@ -38,10 +42,16 @@ export default async function HomePage() {
         </div>
         {!hasSupabaseEnv() ? (
           <p className="mt-6 text-sm text-amber-800">
-            Configura <code className="rounded bg-brand-accent-soft px-1">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
+            Configura{" "}
+            <code className="rounded bg-brand-accent-soft px-1">
+              NEXT_PUBLIC_SUPABASE_URL
+            </code>{" "}
             y{" "}
-            <code className="rounded bg-brand-accent-soft px-1">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
-            en <code className="rounded bg-brand-accent-soft px-1">.env.local</code>{" "}
+            <code className="rounded bg-brand-accent-soft px-1">
+              NEXT_PUBLIC_SUPABASE_ANON_KEY
+            </code>{" "}
+            en{" "}
+            <code className="rounded bg-brand-accent-soft px-1">.env.local</code>{" "}
             (ver README).
           </p>
         ) : null}

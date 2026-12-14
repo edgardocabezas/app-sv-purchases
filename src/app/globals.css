@@ -56,49 +56,50 @@
 }
 
 :root {
-  /* Teal / slate accounting brand */
-  --brand-ink: #14231f;
-  --brand-muted: #5b6f68;
-  --brand-accent: #0f766e;
-  --brand-accent-soft: #ccfbf1;
-  --brand-border: #d7e3de;
-  --brand-panel: #f7fbf9;
-  --brand-table-head: #ecf4f1;
-  --brand-glow: rgba(15, 118, 110, 0.14);
-  --brand-glow-deep: rgba(20, 60, 50, 0.08);
+  /* Light 60/30/10 — white · navy · lime */
+  --brand-ink: #14284b;
+  --brand-muted: #5a6b86;
+  --brand-accent: #d7ff1e;
+  --brand-accent-soft: color-mix(in srgb, #d7ff1e 28%, #ffffff);
+  --brand-border: color-mix(in srgb, #14284b 14%, #ffffff);
+  --brand-panel: #ffffff;
+  --brand-table-head: color-mix(in srgb, #14284b 6%, #ffffff);
+  --brand-glow: rgba(20, 40, 75, 0.08);
+  --brand-glow-deep: rgba(215, 255, 30, 0.12);
+  --brand-on-accent: #14284b;
 
-  --background: #f3f7f5;
+  --background: #ffffff;
   --foreground: var(--brand-ink);
   --card: #ffffff;
   --card-foreground: var(--brand-ink);
   --popover: #ffffff;
   --popover-foreground: var(--brand-ink);
   --primary: var(--brand-accent);
-  --primary-foreground: #f7fffc;
-  --secondary: #e7f1ed;
+  --primary-foreground: var(--brand-on-accent);
+  --secondary: color-mix(in srgb, #14284b 7%, #ffffff);
   --secondary-foreground: var(--brand-ink);
-  --muted: #e8f0ec;
+  --muted: color-mix(in srgb, #14284b 8%, #ffffff);
   --muted-foreground: var(--brand-muted);
   --accent: var(--brand-accent-soft);
-  --accent-foreground: #115e59;
+  --accent-foreground: var(--brand-ink);
   --destructive: oklch(0.55 0.2 25);
   --border: var(--brand-border);
-  --input: #cfe0d9;
-  --ring: color-mix(in srgb, var(--brand-accent) 55%, white);
-  --chart-1: #0f766e;
-  --chart-2: #347d72;
-  --chart-3: #5b6f68;
-  --chart-4: #94a8a1;
-  --chart-5: #c5d5ce;
+  --input: color-mix(in srgb, #14284b 16%, #ffffff);
+  --ring: color-mix(in srgb, #d7ff1e 45%, #14284b);
+  --chart-1: #14284b;
+  --chart-2: #3d5a8a;
+  --chart-3: #5a6b86;
+  --chart-4: #94a3b8;
+  --chart-5: #c7d0de;
   --radius: 0.75rem;
-  --sidebar: #f7fbf9;
-  --sidebar-foreground: var(--brand-ink);
+  --sidebar: #14284b;
+  --sidebar-foreground: #f4f7fb;
   --sidebar-primary: var(--brand-accent);
-  --sidebar-primary-foreground: #f7fffc;
-  --sidebar-accent: var(--brand-accent-soft);
-  --sidebar-accent-foreground: #115e59;
-  --sidebar-border: var(--brand-border);
-  --sidebar-ring: color-mix(in srgb, var(--brand-accent) 55%, white);
+  --sidebar-primary-foreground: var(--brand-on-accent);
+  --sidebar-accent: color-mix(in srgb, #ffffff 12%, #14284b);
+  --sidebar-accent-foreground: #f4f7fb;
+  --sidebar-border: color-mix(in srgb, #ffffff 14%, #14284b);
+  --sidebar-ring: var(--brand-accent);
 
   /* Export aliases → same brand tokens */
   --export-ink: var(--brand-ink);
@@ -111,47 +112,49 @@
 }
 
 .dark {
-  --brand-ink: #e8f2ee;
-  --brand-muted: #9fb3ab;
-  --brand-accent: #2dd4bf;
-  --brand-accent-soft: #134e4a;
-  --brand-border: #2a3f39;
-  --brand-panel: #15241f;
-  --brand-table-head: #1b2e28;
-  --brand-glow: rgba(45, 212, 191, 0.12);
-  --brand-glow-deep: rgba(15, 118, 110, 0.18);
+  /* Dark 60/30/10 — near-black · white · orange */
+  --brand-ink: #ffffff;
+  --brand-muted: #a3a3a3;
+  --brand-accent: #ff5a1f;
+  --brand-accent-soft: color-mix(in srgb, #ff5a1f 22%, #0e0e0e);
+  --brand-border: color-mix(in srgb, #ffffff 14%, #0e0e0e);
+  --brand-panel: #161616;
+  --brand-table-head: #1c1c1c;
+  --brand-glow: rgba(255, 90, 31, 0.1);
+  --brand-glow-deep: rgba(255, 255, 255, 0.04);
+  --brand-on-accent: #0e0e0e;
 
-  --background: #0f1916;
+  --background: #0e0e0e;
   --foreground: var(--brand-ink);
-  --card: #15241f;
+  --card: #161616;
   --card-foreground: var(--brand-ink);
-  --popover: #15241f;
+  --popover: #161616;
   --popover-foreground: var(--brand-ink);
   --primary: var(--brand-accent);
-  --primary-foreground: #042f2e;
-  --secondary: #1b2e28;
+  --primary-foreground: var(--brand-on-accent);
+  --secondary: #1c1c1c;
   --secondary-foreground: var(--brand-ink);
-  --muted: #1b2e28;
+  --muted: #1c1c1c;
   --muted-foreground: var(--brand-muted);
-  --accent: #1b2e28;
+  --accent: var(--brand-accent-soft);
   --accent-foreground: var(--brand-ink);
   --destructive: oklch(0.65 0.2 22);
   --border: var(--brand-border);
-  --input: #2a3f39;
-  --ring: #2dd4bf;
-  --chart-1: #2dd4bf;
-  --chart-2: #5eead4;
-  --chart-3: #99f6e4;
-  --chart-4: #9fb3ab;
-  --chart-5: #5b6f68;
-  --sidebar: #15241f;
-  --sidebar-foreground: var(--brand-ink);
+  --input: color-mix(in srgb, #ffffff 16%, #0e0e0e);
+  --ring: #ff5a1f;
+  --chart-1: #ff5a1f;
+  --chart-2: #ff8a5c;
+  --chart-3: #ffffff;
+  --chart-4: #a3a3a3;
+  --chart-5: #525252;
+  --sidebar: #0e0e0e;
+  --sidebar-foreground: #ffffff;
   --sidebar-primary: var(--brand-accent);
-  --sidebar-primary-foreground: #042f2e;
-  --sidebar-accent: #1b2e28;
-  --sidebar-accent-foreground: var(--brand-ink);
-  --sidebar-border: var(--brand-border);
-  --sidebar-ring: #2dd4bf;
+  --sidebar-primary-foreground: var(--brand-on-accent);
+  --sidebar-accent: #1c1c1c;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: color-mix(in srgb, #ffffff 12%, #0e0e0e);
+  --sidebar-ring: #ff5a1f;
 }
 
 @layer base {
@@ -161,9 +164,13 @@
   body {
     @apply bg-background text-foreground antialiased;
     background-image:
-      radial-gradient(ellipse 80% 50% at 0% -10%, var(--brand-glow), transparent 55%),
-      radial-gradient(ellipse 60% 40% at 100% 0%, var(--brand-glow-deep), transparent 50%),
-      linear-gradient(180deg, color-mix(in srgb, var(--brand-table-head) 70%, transparent), transparent 28rem);
+      radial-gradient(ellipse 70% 45% at 0% -8%, var(--brand-glow), transparent 55%),
+      radial-gradient(ellipse 55% 40% at 100% 0%, var(--brand-glow-deep), transparent 50%),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--brand-table-head) 80%, transparent),
+        transparent 26rem
+      );
     background-attachment: fixed;
     min-height: 100vh;
   }
@@ -180,7 +187,7 @@
 
 @layer components {
   .page-eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-accent;
+    @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-muted;
   }
 
   .page-title {
@@ -192,11 +199,11 @@
   }
 
   .brand-panel {
-    @apply overflow-hidden rounded-2xl border border-brand-border bg-brand-panel/90 shadow-[0_1px_0_rgba(15,40,35,0.04)] backdrop-blur-sm;
+    @apply overflow-hidden rounded-2xl border border-brand-border bg-brand-panel/95 shadow-[0_1px_0_color-mix(in_srgb,var(--brand-ink)_4%,transparent)] backdrop-blur-sm;
   }
 
   .brand-panel-header {
-    @apply flex flex-col gap-3 border-b border-brand-border bg-[linear-gradient(180deg,rgba(255,255,255,0.55),transparent)] px-5 py-4 sm:flex-row sm:items-start sm:justify-between;
+    @apply flex flex-col gap-3 border-b border-brand-border bg-[linear-gradient(180deg,color-mix(in_srgb,var(--brand-table-head)_70%,transparent),transparent)] px-5 py-4 sm:flex-row sm:items-start sm:justify-between;
   }
 
   .brand-field-label {
@@ -204,7 +211,7 @@
   }
 
   .brand-select {
-    @apply flex h-9 w-full rounded-lg border border-brand-border bg-white/80 px-3 py-1 text-sm text-brand-ink shadow-sm outline-none transition focus-visible:border-brand-accent focus-visible:ring-2 focus-visible:ring-brand-accent/25;
+    @apply flex h-9 w-full rounded-lg border border-brand-border bg-card px-3 py-1 text-sm text-brand-ink shadow-sm outline-none transition focus-visible:border-brand-ink/40 focus-visible:ring-2 focus-visible:ring-brand-accent/40;
   }
 
   .auth-shell {
@@ -220,11 +227,23 @@
   }
 
   .nav-link {
-    @apply rounded-md px-2 py-1 text-sm text-brand-muted transition hover:bg-brand-accent-soft/60 hover:text-brand-ink;
+    @apply rounded-md px-2.5 py-2 text-sm text-sidebar-foreground/70 transition hover:bg-sidebar-accent hover:text-sidebar-foreground;
   }
 
   .nav-link-active {
-    @apply bg-brand-accent-soft/70 font-medium text-brand-ink;
+    @apply bg-brand-accent font-medium text-[color:var(--brand-on-accent)];
+  }
+
+  .file-dropzone {
+    @apply relative flex min-h-[9.5rem] cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-brand-border bg-[color-mix(in_srgb,var(--brand-table-head)_65%,transparent)] px-6 py-8 text-center transition;
+  }
+
+  .file-dropzone-active {
+    @apply border-brand-ink/40 bg-brand-accent-soft/50;
+  }
+
+  .file-dropzone-has-files {
+    @apply border-solid border-brand-border bg-card;
   }
 
   .compras-report-enter {

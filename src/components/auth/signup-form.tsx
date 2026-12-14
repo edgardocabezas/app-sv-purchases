@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -22,14 +21,14 @@ export function SignupForm() {
   const [state, formAction, pending] = useActionState(signUp, initial);
 
   return (
-    <Card className="w-full max-w-md border-brand-border bg-card/95 shadow-[0_1px_0_rgba(15,40,35,0.04)] ring-brand-border/40">
-      <CardHeader className="space-y-2">
-        <p className="page-eyebrow">Anexo Compras</p>
-        <CardTitle className="font-heading text-2xl">Crear cuenta</CardTitle>
-        <CardDescription>
-          Regístrate: creamos tu espacio automáticamente. Luego agrega empresas
-          e invita a tu equipo.
-        </CardDescription>
+    <Card className="w-full max-w-md border-brand-border bg-card/95 shadow-[0_1px_0_color-mix(in_srgb,var(--brand-ink)_4%,transparent)] ring-brand-border/40">
+      <CardHeader className="space-y-3">
+        <p className="font-heading text-3xl font-semibold tracking-tight text-brand-ink">
+          Anexo Compras
+        </p>
+        <CardTitle className="text-lg font-medium text-brand-muted">
+          Crear cuenta
+        </CardTitle>
       </CardHeader>
       <form action={formAction}>
         <CardContent className="space-y-4">
@@ -51,7 +50,7 @@ export function SignupForm() {
               id="full_name"
               name="full_name"
               autoComplete="name"
-              className="h-9 border-brand-border bg-white/80"
+              className="h-9 border-brand-border bg-card"
             />
           </div>
           <div className="space-y-2">
@@ -64,7 +63,7 @@ export function SignupForm() {
               type="email"
               autoComplete="email"
               required
-              className="h-9 border-brand-border bg-white/80"
+              className="h-9 border-brand-border bg-card"
             />
           </div>
           <div className="space-y-2">
@@ -78,7 +77,7 @@ export function SignupForm() {
               autoComplete="new-password"
               minLength={6}
               required
-              className="h-9 border-brand-border bg-white/80"
+              className="h-9 border-brand-border bg-card"
             />
           </div>
         </CardContent>
@@ -90,7 +89,7 @@ export function SignupForm() {
             ¿Ya tienes cuenta?{" "}
             <Link
               href="/login"
-              className="font-medium text-brand-accent underline-offset-4 hover:underline"
+              className="font-medium text-brand-ink underline-offset-4 hover:underline"
             >
               Iniciar sesión
             </Link>

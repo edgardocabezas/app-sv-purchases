@@ -53,7 +53,7 @@ export function InviteMemberForm({
           type="email"
           required
           placeholder="colegas@empresa.com"
-          className="h-9 border-brand-border bg-white/80"
+          className="h-9 border-brand-border bg-card"
         />
       </div>
       <div className="space-y-2">

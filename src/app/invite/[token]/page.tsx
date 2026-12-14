@@ -47,7 +47,6 @@ export default async function InviteAcceptPage({
       <InviteShell>
         <Card className="w-full max-w-md border-brand-border bg-card/95 ring-brand-border/40">
           <CardHeader className="space-y-2">
-            <p className="page-eyebrow">Invitación</p>
             <CardTitle className="font-heading text-2xl">
               Invitación no encontrada
             </CardTitle>
@@ -68,7 +67,6 @@ export default async function InviteAcceptPage({
       <InviteShell>
         <Card className="w-full max-w-md border-brand-border bg-card/95 ring-brand-border/40">
           <CardHeader className="space-y-2">
-            <p className="page-eyebrow">Invitación</p>
             <CardTitle className="font-heading text-2xl">
               Invitación ya aceptada
             </CardTitle>
@@ -92,8 +90,10 @@ export default async function InviteAcceptPage({
     <InviteShell>
       <Card className="w-full max-w-md border-brand-border bg-card/95 ring-brand-border/40">
         <CardHeader className="space-y-2">
-          <p className="page-eyebrow">Anexo Compras</p>
-          <CardTitle className="font-heading text-2xl">
+          <p className="font-heading text-2xl font-semibold tracking-tight text-brand-ink">
+            Anexo Compras
+          </p>
+          <CardTitle className="text-lg font-medium text-brand-muted">
             Unirte a {invite.workspace_name}
           </CardTitle>
           <CardDescription>
@@ -108,14 +108,14 @@ export default async function InviteAcceptPage({
                 Inicia sesión o regístrate con {invite.email} para aceptar.{" "}
                 <Link
                   href={`/login?next=${encodeURIComponent(next)}`}
-                  className="font-medium text-brand-accent underline underline-offset-4"
+                  className="font-medium text-brand-ink underline underline-offset-4"
                 >
                   Iniciar sesión
                 </Link>{" "}
                 ·{" "}
                 <Link
                   href={`/signup?next=${encodeURIComponent(next)}`}
-                  className="font-medium text-brand-accent underline underline-offset-4"
+                  className="font-medium text-brand-ink underline underline-offset-4"
                 >
                   Crear cuenta
                 </Link>

@@ -36,7 +36,49 @@ export async function createCompany(
   revalidatePath("/dashboard");
   revalidatePath("/companies");
   revalidatePath("/export");
+  revalidatePath("/configuracion");
+  revalidatePath("/anexo");
   return { success: "Empresa creada." };
+}
+
+export async function updateWorkspace(
+  _prev: WorkspaceActionState,
+  formData: FormData,
+): Promise<WorkspaceActionState> {
+  const workspaceId = String(formData.get("workspace_id") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim();
+
+  if (!workspaceId || !name) {
+    return { error: "Espacio y nombre son requeridos." };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "No autenticado." };
+
+  const { data: membership } = await supabase
+    .from("workspace_members")
+    .select("role")
+    .eq("workspace_id", workspaceId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (!membership || !["owner", "admin"].includes(membership.role)) {
+    return { error: "No tienes permiso para editar este espacio." };
+  }
+
+  const { error } = await supabase
+    .from("workspaces")
+    .update({ name, updated_at: new Date().toISOString() })
+    .eq("id", workspaceId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/dashboard");
+  revalidatePath("/configuracion");
+  return { success: "Espacio actualizado." };
 }
 
 export async function inviteToWorkspace(
@@ -85,6 +127,7 @@ export async function inviteToWorkspace(
   }
 
   revalidatePath("/dashboard");
+  revalidatePath("/configuracion");
   const inviteUrl = `/invite/${invite.token}`;
   return {
     success: `Invitación creada para ${email}.`,
@@ -115,6 +158,8 @@ export async function acceptWorkspaceInvite(
   revalidatePath("/dashboard");
   revalidatePath("/companies");
   revalidatePath("/export");
+  revalidatePath("/configuracion");
+  revalidatePath("/anexo");
   return { success: "Te uniste al espacio de trabajo." };
 }
 
