@@ -69,7 +69,7 @@ export function CreateCompanyForm({
           id="company-name"
           name="name"
           required
-          className="h-9 border-brand-border bg-white/80"
+          className="h-9 border-brand-border bg-card"
         />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -77,13 +77,13 @@ export function CreateCompanyForm({
           <Label htmlFor="nit" className="brand-field-label">
             NIT (opcional)
           </Label>
-          <Input id="nit" name="nit" className="h-9 border-brand-border bg-white/80" />
+          <Input id="nit" name="nit" className="h-9 border-brand-border bg-card" />
         </div>
         <div className="space-y-2">
           <Label htmlFor="nrc" className="brand-field-label">
             NRC (opcional)
           </Label>
-          <Input id="nrc" name="nrc" className="h-9 border-brand-border bg-white/80" />
+          <Input id="nrc" name="nrc" className="h-9 border-brand-border bg-card" />
         </div>
       </div>
       <Button type="submit" disabled={pending}>

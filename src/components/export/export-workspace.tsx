@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
+import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import {
   uploadDteFiles,
   bulkUpdateClassification,
@@ -27,7 +29,9 @@ import {
 } from "@/lib/dte/qrt-cascade";
 import { previousPeriod } from "@/lib/period";
 import { sortTipoDteCodes, tipoDteLabel } from "@/lib/dashboard/compras-report";
+import { useActiveCompany } from "@/components/company/active-company-provider";
 import { ClassificationSelect } from "@/components/export/classification-select";
+import { FileDropzone } from "@/components/export/file-dropzone";
 import { BrandPanel } from "@/components/brand-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,6 +47,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -142,8 +152,12 @@ export function ExportWorkspace({
   companies: Company[];
   initialDocs: DteDocument[];
 }) {
+  const {
+    activeCompanyId,
+    setActiveCompanyId,
+    ready: companyReady,
+  } = useActiveCompany();
   const initialPeriod = previousPeriod();
-  const [companyId, setCompanyId] = useState(companies[0]?.id ?? "");
   const [year, setYear] = useState(initialPeriod.year);
   const [month, setMonth] = useState(initialPeriod.month);
   const [files, setFiles] = useState<FileList | null>(null);
@@ -160,6 +174,17 @@ export function ExportWorkspace({
   const [dateTo, setDateTo] = useState("");
   const [dateSort, setDateSort] = useState<DateSort>("asc");
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
+
+  const companyId = activeCompanyId ?? "";
+
+  useEffect(() => {
+    if (!companyReady) return;
+    if (companies.length === 0) return;
+    if (activeCompanyId && companies.some((c) => c.id === activeCompanyId)) {
+      return;
+    }
+    setActiveCompanyId(companies[0]!.id);
+  }, [activeCompanyId, companies, companyReady, setActiveCompanyId]);
 
   const periodDocs = useMemo(
     () =>
@@ -203,6 +228,7 @@ export function ExportWorkspace({
   const exportable = filtered.filter((d) => isExportDteType(d.tipo_dte));
   const informative = filtered.filter((d) => !isExportDteType(d.tipo_dte));
   const periodExportable = periodDocs.filter((d) => isExportDteType(d.tipo_dte));
+  const filteredIds = filtered.map((d) => d.id);
 
   const totals = useMemo(() => {
     return filtered.reduce(
@@ -376,7 +402,12 @@ export function ExportWorkspace({
     setError(null);
     setInfo(null);
     startTransition(async () => {
-      const result = await exportAnexoComprasCsv({ companyId, year, month });
+      const result = await exportAnexoComprasCsv({
+        companyId,
+        year,
+        month,
+        documentIds: filteredIds,
+      });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -398,7 +429,12 @@ export function ExportWorkspace({
     setError(null);
     setInfo(null);
     startTransition(async () => {
-      const result = await exportCredControlExcel({ companyId, year, month });
+      const result = await exportCredControlExcel({
+        companyId,
+        year,
+        month,
+        documentIds: filteredIds,
+      });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -414,7 +450,12 @@ export function ExportWorkspace({
     setError(null);
     setInfo(null);
     startTransition(async () => {
-      const result = await exportFactControlExcel({ companyId, year, month });
+      const result = await exportFactControlExcel({
+        companyId,
+        year,
+        month,
+        documentIds: filteredIds,
+      });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -429,8 +470,11 @@ export function ExportWorkspace({
   if (companies.length === 0) {
     return (
       <Alert>
-        <AlertDescription>
-          Crea una empresa en tu espacio antes de cargar DTE.
+        <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+          <span>Crea una empresa antes de cargar DTE.</span>
+          <Button size="sm" render={<Link href="/configuracion" />}>
+            Ir a Configuración
+          </Button>
         </AlertDescription>
       </Alert>
     );
@@ -440,6 +484,9 @@ export function ExportWorkspace({
   const monthLabel =
     MONTH_OPTIONS.find((m) => m.value === month)?.label ?? String(month);
   const yearOptions = yearOptionsFor(year);
+  const csvDisabled = pending || exportable.length === 0;
+  const credDisabled = pending || exportable.length === 0;
+  const factDisabled = pending || informative.length === 0;
 
   return (
     <div className="relative space-y-6">
@@ -449,31 +496,13 @@ export function ExportWorkspace({
         </Alert>
       ) : null}
       {info ? (
-        <Alert className="border-brand-border bg-white/70">
+        <Alert className="border-brand-border bg-card/80">
           <AlertDescription>{info}</AlertDescription>
         </Alert>
       ) : null}
 
-      <BrandPanel
-        eyebrow="Contexto"
-        title="Periodo y empresa"
-        description="Periodo a declarar (por defecto el mes anterior). Ventana: ese periodo + 2 meses anteriores."
-      >
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field id="company" label="Empresa">
-            <select
-              id="company"
-              className={selectClass}
-              value={companyId}
-              onChange={(e) => setCompanyId(e.target.value)}
-            >
-              {companies.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </Field>
+      <BrandPanel title="Periodo">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field id="year" label="Año">
             <select
               id="year"
@@ -504,18 +533,14 @@ export function ExportWorkspace({
           </Field>
         </div>
         <p className="mt-4 text-xs text-brand-muted">
-          Periodo activo:{" "}
-          <span className="font-medium text-brand-ink">
-            {monthLabel} {year}
-          </span>{" "}
-          ({periodLabel}) · {periodDocs.length} documentos cargados
+          {monthLabel} {year} ({periodLabel}) · {periodDocs.length} documentos ·
+          ventana: periodo + 2 meses anteriores
         </p>
       </BrandPanel>
 
       <BrandPanel
-        eyebrow="Ingesta"
-        title="Carga multi-JSON"
-        description="Persiste cualquier tipoDte parseable. CSV + Excel CRED: 03/05/06. Excel FACT: 01/07/otros. NC (05) resta; ND (06) suma."
+        title="Carga de Archivos"
+        description="Selecciona todos los archivos JSON a procesar este mes para esta empresa."
         actions={
           <>
             <Button
@@ -531,15 +556,13 @@ export function ExportWorkspace({
           </>
         }
       >
-        <Input
-          type="file"
-          accept=".json,application/json"
-          multiple
-          onChange={(e) => setFiles(e.target.files)}
-          className="max-w-xl cursor-pointer rounded-lg border-brand-border bg-white/80 file:mr-3 file:rounded-md file:border-0 file:bg-brand-accent-soft file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-brand-accent"
+        <FileDropzone
+          files={files}
+          onFilesChange={setFiles}
+          disabled={pending}
         />
         {uploadResults.length > 0 ? (
-          <div className="mt-4 space-y-2 rounded-xl border border-brand-border bg-white/60 p-3">
+          <div className="mt-4 space-y-2 rounded-xl border border-brand-border bg-card p-3">
             {uploadResults.map((r, i) => (
               <div
                 key={`${r.filename}-${i}`}
@@ -565,9 +588,8 @@ export function ExportWorkspace({
       </BrandPanel>
 
       <BrandPanel
-        eyebrow="F-07"
-        title="Clasificación"
-        description="Nombres en pantalla; códigos numéricos en DB/CSV. Cascada Gravada según manual pág. 21. Defaults: Gravada / Gasto / Comercio / Gastos de Administración."
+        title="Clasificación por defecto"
+        description="Define la clasificación de compras por defecto que se aplicará a los documentos del periodo."
         actions={
           <Button
             variant="secondary"
@@ -585,7 +607,7 @@ export function ExportWorkspace({
               value={bulk.tipoOperacion}
               options={optionsForTipoOperacion()}
               onChange={(code) => patchBulk({ tipoOperacion: code })}
-              className="rounded-lg border-brand-border bg-white/80 shadow-sm"
+              className="rounded-lg border-brand-border bg-card shadow-sm"
             />
           </Field>
           <Field id="bulk-r" label="Clasificación">
@@ -594,7 +616,7 @@ export function ExportWorkspace({
               value={bulk.clasificacion}
               options={optionsForClasificacion()}
               onChange={(code) => patchBulk({ clasificacion: code })}
-              className="rounded-lg border-brand-border bg-white/80 shadow-sm"
+              className="rounded-lg border-brand-border bg-card shadow-sm"
             />
           </Field>
           <Field id="bulk-s" label="Sector">
@@ -603,7 +625,7 @@ export function ExportWorkspace({
               value={bulk.sector}
               options={optionsForSector()}
               onChange={(code) => patchBulk({ sector: code })}
-              className="rounded-lg border-brand-border bg-white/80 shadow-sm"
+              className="rounded-lg border-brand-border bg-card shadow-sm"
             />
           </Field>
           <Field id="bulk-t" label="Tipo de Costo/Gasto">
@@ -612,46 +634,62 @@ export function ExportWorkspace({
               value={bulk.tipoCostoGasto}
               options={bulkTOptions}
               onChange={(code) => patchBulk({ tipoCostoGasto: code })}
-              className="rounded-lg border-brand-border bg-white/80 shadow-sm"
+              className="rounded-lg border-brand-border bg-card shadow-sm"
             />
           </Field>
         </div>
       </BrandPanel>
 
       <BrandPanel
-        eyebrow="Documentos"
         title="Documentos del periodo"
-        description={`${exportable.length} exportables (03/05/06) · ${informative.length} informativos (01/07/otros) · orden por fecha`}
+        description={`${exportable.length} exportables (03/05/06) · ${informative.length} informativos`}
         actions={
           <>
-            <Button
-              onClick={onExportCsv}
-              disabled={pending || periodExportable.length === 0}
-            >
+            <Button onClick={onExportCsv} disabled={csvDisabled}>
               Descargar CSV
             </Button>
-            <Button
-              variant="secondary"
-              onClick={onExportCredExcel}
-              disabled={pending || periodExportable.length === 0}
-            >
-              Excel CRED
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={onExportFactExcel}
-              disabled={
-                pending ||
-                periodDocs.filter((d) => !isExportDteType(d.tipo_dte)).length ===
-                  0
-              }
-            >
-              Excel FACT
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button variant="secondary" disabled={pending}>
+                    Acciones
+                    <ChevronDown data-icon="inline-end" />
+                  </Button>
+                }
+              />
+              <DropdownMenuContent align="end" className="min-w-56">
+                <DropdownMenuItem
+                  disabled={credDisabled}
+                  onClick={onExportCredExcel}
+                >
+                  <span className="flex flex-col gap-0.5">
+                    <span>Exportar Excel CRED</span>
+                    <span className="text-xs text-muted-foreground">
+                      {credDisabled
+                        ? "Sin 03/05/06 en el filtro"
+                        : "Selección filtrada · control 03/05/06"}
+                    </span>
+                  </span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={factDisabled}
+                  onClick={onExportFactExcel}
+                >
+                  <span className="flex flex-col gap-0.5">
+                    <span>Exportar Excel FACT</span>
+                    <span className="text-xs text-muted-foreground">
+                      {factDisabled
+                        ? "Sin 01/07/otros en el filtro"
+                        : "Selección filtrada · 01/07/otros"}
+                    </span>
+                  </span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </>
         }
       >
-        <div className="mb-4 flex flex-col gap-3 rounded-xl border border-brand-border bg-[linear-gradient(135deg,rgba(204,251,241,0.35),rgba(255,255,255,0.7))] p-3 sm:flex-row sm:flex-wrap sm:items-end">
+        <div className="mb-4 flex flex-col gap-3 rounded-xl border border-brand-border bg-muted/40 p-3 sm:flex-row sm:flex-wrap sm:items-end">
           <Field id="filter-tipo" label="Tipo de documento">
             <select
               id="filter-tipo"
@@ -673,7 +711,7 @@ export function ExportWorkspace({
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="h-9 min-w-[10rem] rounded-lg border-brand-border bg-white/80 shadow-sm"
+              className="h-9 min-w-[10rem] rounded-lg border-brand-border bg-card shadow-sm"
             />
           </Field>
           <Field id="date-to" label="Fecha hasta">
@@ -682,7 +720,7 @@ export function ExportWorkspace({
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="h-9 min-w-[10rem] rounded-lg border-brand-border bg-white/80 shadow-sm"
+              className="h-9 min-w-[10rem] rounded-lg border-brand-border bg-card shadow-sm"
             />
           </Field>
           <Field id="date-sort" label="Orden fecha">
@@ -710,7 +748,7 @@ export function ExportWorkspace({
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-brand-border bg-white/75">
+        <div className="overflow-x-auto rounded-xl border border-brand-border bg-card">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">

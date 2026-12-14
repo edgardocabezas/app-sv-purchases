@@ -13,6 +13,7 @@ import {
   buildFactControlWorkbook,
   extractTotalPagar,
 } from "@/lib/excel";
+import type { DteDocument } from "@/types/database";
 
 export type ExportCsvResult =
   | { ok: true; filename: string; csv: string; rowCount: number }
@@ -25,21 +26,42 @@ export type ExportExcelResult =
 /** @deprecated Use ExportCsvResult */
 export type ExportActionResult = ExportCsvResult;
 
+type ExportScope = {
+  companyId: string;
+  year: number;
+  month: number;
+  /** When provided, only these document IDs are exported (filtered selection). */
+  documentIds?: string[];
+};
+
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return Buffer.from(buffer).toString("base64");
 }
 
-export async function exportAnexoComprasCsv(input: {
-  companyId: string;
-  year: number;
-  month: number;
-}): Promise<ExportCsvResult> {
-  const { companyId, year, month } = input;
-  if (!companyId) return { ok: false, error: "Empresa requerida." };
-  if (!year || month < 1 || month > 12) {
-    return { ok: false, error: "Periodo inválido." };
+function validateScope(input: ExportScope): string | null {
+  if (!input.companyId) return "Empresa requerida.";
+  if (!input.year || input.month < 1 || input.month > 12) {
+    return "Periodo inválido.";
   }
+  return null;
+}
 
+function applyDocumentIdFilter(
+  docs: DteDocument[],
+  documentIds: string[] | undefined,
+): DteDocument[] {
+  if (!documentIds) return docs;
+  const allowed = new Set(documentIds);
+  return docs.filter((d) => allowed.has(d.id));
+}
+
+export async function exportAnexoComprasCsv(
+  input: ExportScope,
+): Promise<ExportCsvResult> {
+  const scopeError = validateScope(input);
+  if (scopeError) return { ok: false, error: scopeError };
+
+  const { companyId, year, month, documentIds } = input;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("dte_documents")
@@ -51,15 +73,22 @@ export async function exportAnexoComprasCsv(input: {
     .order("fec_emi", { ascending: true });
 
   if (error) return { ok: false, error: error.message };
-  if (!data || data.length === 0) {
+
+  const filtered = applyDocumentIdFilter(
+    (data ?? []) as DteDocument[],
+    documentIds,
+  );
+  if (filtered.length === 0) {
     return {
       ok: false,
-      error: "No hay documentos tipo 03/05/06 para este periodo.",
+      error: documentIds
+        ? "No hay documentos 03/05/06 en la selección filtrada."
+        : "No hay documentos tipo 03/05/06 para este periodo.",
     };
   }
 
   try {
-    const rows = data.map((doc) =>
+    const rows = filtered.map((doc) =>
       buildAnexoComprasRow({
         fecEmi: doc.fec_emi,
         codigoGeneracion: doc.codigo_generacion,
@@ -85,7 +114,7 @@ export async function exportAnexoComprasCsv(input: {
     const csv = buildAnexoComprasCsv(rows);
     const filename = buildAnexoComprasFilename(year, month);
 
-    const ids = data.map((d) => d.id);
+    const ids = filtered.map((d) => d.id);
     await supabase
       .from("dte_documents")
       .update({ exported_at: new Date().toISOString() })
@@ -101,17 +130,13 @@ export async function exportAnexoComprasCsv(input: {
 }
 
 /** Excel A — Anexo / créditos control (tipos 03, 05, 06). */
-export async function exportCredControlExcel(input: {
-  companyId: string;
-  year: number;
-  month: number;
-}): Promise<ExportExcelResult> {
-  const { companyId, year, month } = input;
-  if (!companyId) return { ok: false, error: "Empresa requerida." };
-  if (!year || month < 1 || month > 12) {
-    return { ok: false, error: "Periodo inválido." };
-  }
+export async function exportCredControlExcel(
+  input: ExportScope,
+): Promise<ExportExcelResult> {
+  const scopeError = validateScope(input);
+  if (scopeError) return { ok: false, error: scopeError };
 
+  const { companyId, year, month, documentIds } = input;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("dte_documents")
@@ -123,16 +148,23 @@ export async function exportCredControlExcel(input: {
     .order("fec_emi", { ascending: true });
 
   if (error) return { ok: false, error: error.message };
-  if (!data || data.length === 0) {
+
+  const filtered = applyDocumentIdFilter(
+    (data ?? []) as DteDocument[],
+    documentIds,
+  );
+  if (filtered.length === 0) {
     return {
       ok: false,
-      error: "No hay documentos tipo 03/05/06 para Excel CRED.",
+      error: documentIds
+        ? "No hay documentos 03/05/06 en la selección filtrada."
+        : "No hay documentos tipo 03/05/06 para Excel CRED.",
     };
   }
 
   try {
     const built = await buildCredControlWorkbook(
-      data.map((doc) => ({
+      filtered.map((doc) => ({
         fecEmi: doc.fec_emi,
         tipoDte: doc.tipo_dte,
         codigoGeneracion: doc.codigo_generacion,
@@ -172,17 +204,13 @@ export async function exportCredControlExcel(input: {
 }
 
 /** Excel B — Facturas / otros (01 + non-03/05/06 including 07 and unexpected). */
-export async function exportFactControlExcel(input: {
-  companyId: string;
-  year: number;
-  month: number;
-}): Promise<ExportExcelResult> {
-  const { companyId, year, month } = input;
-  if (!companyId) return { ok: false, error: "Empresa requerida." };
-  if (!year || month < 1 || month > 12) {
-    return { ok: false, error: "Periodo inválido." };
-  }
+export async function exportFactControlExcel(
+  input: ExportScope,
+): Promise<ExportExcelResult> {
+  const scopeError = validateScope(input);
+  if (scopeError) return { ok: false, error: scopeError };
 
+  const { companyId, year, month, documentIds } = input;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("dte_documents")
@@ -194,11 +222,17 @@ export async function exportFactControlExcel(input: {
 
   if (error) return { ok: false, error: error.message };
 
-  const factDocs = (data ?? []).filter((doc) => !isExportDteType(doc.tipo_dte));
+  const scoped = applyDocumentIdFilter(
+    (data ?? []) as DteDocument[],
+    documentIds,
+  );
+  const factDocs = scoped.filter((doc) => !isExportDteType(doc.tipo_dte));
   if (factDocs.length === 0) {
     return {
       ok: false,
-      error: "No hay documentos 01/07/otros para Excel FACT.",
+      error: documentIds
+        ? "No hay documentos 01/07/otros en la selección filtrada."
+        : "No hay documentos 01/07/otros para Excel FACT.",
     };
   }
 

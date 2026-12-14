@@ -82,7 +82,7 @@ export function ComprasDashboardReports({
         <div
           role="radiogroup"
           aria-labelledby="compras-report-perspective-label"
-          className="inline-grid grid-cols-2 overflow-hidden rounded-lg border border-brand-border bg-white/80 shadow-sm"
+          className="inline-grid grid-cols-2 overflow-hidden rounded-lg border border-brand-border bg-card shadow-sm"
         >
           {PERSPECTIVE_OPTIONS.map((option) => {
             const selected = perspective === option.value;

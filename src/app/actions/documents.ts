@@ -173,6 +173,7 @@ export async function uploadDteFiles(
   }
 
   revalidatePath("/export");
+  revalidatePath("/anexo");
   revalidatePath("/dashboard");
   return { results };
 }
@@ -204,6 +205,7 @@ export async function updateDocumentClassification(
 
   if (error) return { error: error.message };
   revalidatePath("/export");
+  revalidatePath("/anexo");
   return {};
 }
 
@@ -239,6 +241,7 @@ export async function bulkUpdateClassification(
 
   if (error) return { error: error.message };
   revalidatePath("/export");
+  revalidatePath("/anexo");
   return { updated: count ?? documentIds.length };
 }
 
@@ -272,6 +275,7 @@ export async function clearPeriodDocuments(params: {
   if (error) return { error: error.message };
 
   revalidatePath("/export");
+  revalidatePath("/anexo");
   revalidatePath("/dashboard");
   return { deleted: count ?? 0 };
 }
