@@ -27,7 +27,7 @@ import {
   optionsForTipoCostoGasto,
   optionsForTipoOperacion,
 } from "@/lib/dte/qrt-cascade";
-import { previousPeriod } from "@/lib/period";
+import { buildYearOptions, previousPeriod } from "@/lib/period";
 import { sortTipoDteCodes, tipoDteLabel } from "@/lib/dashboard/compras-report";
 import { useActiveCompany } from "@/components/company/active-company-provider";
 import { ClassificationSelect } from "@/components/export/classification-select";
@@ -137,14 +137,6 @@ const MONTH_OPTIONS: ReadonlyArray<{ value: number; label: string }> = [
   { value: 12, label: "Diciembre" },
 ];
 
-function yearOptionsFor(selectedYear: number): number[] {
-  const current = new Date().getFullYear();
-  const years = new Set<number>();
-  for (let y = current; y >= current - 5; y -= 1) years.add(y);
-  years.add(selectedYear);
-  return Array.from(years).sort((a, b) => b - a);
-}
-
 export function ExportWorkspace({
   companies,
   initialDocs,
@@ -196,6 +188,15 @@ export function ExportWorkspace({
       ),
     [docs, companyId, year, month],
   );
+
+  const yearOptions = useMemo(() => {
+    const fromDocs: number[] = [];
+    for (const d of docs) {
+      if (d.company_id !== companyId) continue;
+      if (d.period_year != null) fromDocs.push(d.period_year);
+    }
+    return buildYearOptions(fromDocs, year);
+  }, [docs, companyId, year]);
 
   const tipoOptions = useMemo(
     () => sortTipoDteCodes(periodDocs.map((d) => d.tipo_dte)),
@@ -483,7 +484,6 @@ export function ExportWorkspace({
   const periodLabel = `${year}-${String(month).padStart(2, "0")}`;
   const monthLabel =
     MONTH_OPTIONS.find((m) => m.value === month)?.label ?? String(month);
-  const yearOptions = yearOptionsFor(year);
   const csvDisabled = pending || exportable.length === 0;
   const credDisabled = pending || exportable.length === 0;
   const factDisabled = pending || informative.length === 0;
