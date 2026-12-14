@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { signOut } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { ActiveCompanyProvider, useActiveCompany } from "@/components/company/active-company-provider";
 import type { ActiveCompanyOption } from "@/lib/company/active-company";
 import { cn } from "@/lib/utils";
@@ -244,7 +245,8 @@ function ShellChrome({
               <CompanySelector compact />
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             <span
               className="hidden max-w-[12rem] truncate text-sm font-medium text-brand-ink sm:inline"
               title={displayName}

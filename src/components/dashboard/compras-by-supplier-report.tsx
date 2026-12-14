@@ -122,7 +122,7 @@ export function ComprasBySupplierReport({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar proveedor…"
-              className="mt-1.5 h-9 border-brand-border bg-white/80 text-brand-ink shadow-sm placeholder:text-brand-muted focus-visible:border-brand-accent focus-visible:ring-brand-accent/25"
+              className="mt-1.5 h-9 border-brand-border bg-card/80 text-brand-ink shadow-sm placeholder:text-brand-muted focus-visible:border-brand-accent focus-visible:ring-brand-accent/25"
               aria-controls="compras-by-supplier-table"
             />
           </div>
@@ -138,7 +138,7 @@ export function ComprasBySupplierReport({
           </p>
         ) : filtered.length === 0 ? (
           <p
-            className="compras-report-fade rounded-xl border border-dashed border-brand-border bg-white/50 px-4 py-6 text-sm text-brand-muted"
+            className="compras-report-fade rounded-xl border border-dashed border-brand-border bg-card/50 px-4 py-6 text-sm text-brand-muted"
             role="status"
           >
             Ningún proveedor coincide con ‘{trimmedQuery}’.
@@ -146,7 +146,7 @@ export function ComprasBySupplierReport({
         ) : (
           <div
             key={`supplier-matrix-${year}-${perspective}-${trimmedQuery}`}
-            className="compras-report-fade overflow-x-auto rounded-xl border border-brand-border bg-white/65"
+            className="compras-report-fade overflow-x-auto rounded-xl border border-brand-border bg-card/65"
           >
             <table
               id="compras-by-supplier-table"
@@ -284,7 +284,7 @@ function SupplierCellTrigger({
         align="end"
         side="top"
         sideOffset={6}
-        className="w-72 border border-brand-border bg-white p-3 text-brand-ink shadow-lg"
+        className="w-72 border border-brand-border bg-card p-3 text-brand-ink shadow-lg"
       >
         <CellBreakdown title={title} cell={cell} />
       </PopoverContent>
@@ -317,7 +317,7 @@ function SupplierCellDialog({
       >
         {amount}
       </button>
-      <DialogContent className="max-w-sm border-brand-border bg-white text-brand-ink sm:max-w-sm">
+      <DialogContent className="max-w-sm border-brand-border bg-card text-brand-ink sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="text-brand-ink">{title}</DialogTitle>
           <DialogDescription className="sr-only">
