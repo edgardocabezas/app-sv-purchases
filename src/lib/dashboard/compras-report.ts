@@ -1,4 +1,5 @@
 import { amountSignForTipo } from "@/lib/csv/amounts";
+import { buildYearOptions } from "@/lib/period";
 
 /** Spanish calendar month labels (1–12). */
 export const MONTH_LABELS_ES = [
@@ -188,7 +189,7 @@ export function aggregateComprasReport(
   };
 }
 
-/** Years present in docs (by active perspective) plus a small recent window. */
+/** Years present in docs (by active perspective) plus current and next year. */
 export function yearOptionsForDocs(
   docs: readonly Pick<
     ComprasReportDoc,
@@ -198,15 +199,12 @@ export function yearOptionsForDocs(
   perspective: ComprasDatePerspective = DEFAULT_COMPRAS_DATE_PERSPECTIVE,
   now: Date = new Date(),
 ): number[] {
-  const current = now.getFullYear();
-  const years = new Set<number>();
-  for (let y = current; y >= current - 5; y -= 1) years.add(y);
-  years.add(selectedYear);
+  const fromDocs: number[] = [];
   for (const doc of docs) {
     const parsed = resolveComprasDocMonth(doc, perspective);
-    if (parsed) years.add(parsed.year);
+    if (parsed) fromDocs.push(parsed.year);
   }
-  return Array.from(years).sort((a, b) => b - a);
+  return buildYearOptions(fromDocs, selectedYear, now);
 }
 
 export function formatMoneyEs(n: number): string {

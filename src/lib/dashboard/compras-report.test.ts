@@ -214,7 +214,7 @@ describe("sortTipoDteCodes / labels / years", () => {
     expect(tipoDteLabel("99")).toBe("Tipo 99");
   });
 
-  it("builds year options from docs and recent window for emission", () => {
+  it("builds year options from docs plus current and next for emission", () => {
     const years = yearOptionsForDocs(
       [
         { fec_emi: "2020-05-01", period_year: null, period_month: null },
@@ -224,9 +224,10 @@ describe("sortTipoDteCodes / labels / years", () => {
       "emission",
       new Date("2026-11-17T00:00:00Z"),
     );
-    expect(years[0]).toBe(2026);
+    expect(years[0]).toBe(2027);
+    expect(years).toContain(2026);
     expect(years).toContain(2020);
-    expect(years).toContain(2021);
+    expect(years).not.toContain(2021);
   });
 
   it("builds year options from reporting period when perspective is reported", () => {
@@ -243,6 +244,7 @@ describe("sortTipoDteCodes / labels / years", () => {
       new Date("2026-11-17T00:00:00Z"),
     );
     expect(years).toContain(2019);
+    expect(years).toContain(2027);
     expect(years).not.toContain(2018);
   });
 
